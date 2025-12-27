@@ -25,6 +25,7 @@ interface SearchMailProps {
   before?: number;
   max_results?: number;
   page_token?: string;
+  search_query?: string;
 }
 
 interface GetMailProps {
@@ -118,7 +119,7 @@ export const GmailRequests = {
   },
   searchMail: async ({
     access_token,
-    max_results = 1,
+    max_results = 10,
     page_token: pageToken,
     ...mail
   }: SearchMailProps) => {
@@ -131,6 +132,7 @@ export const GmailRequests = {
     if (mail.category) query.push(`category:${mail.category}`);
     if (mail.after != null && mail.after > 0) query.push(`after:${mail.after}`);
     if (mail.before != null) query.push(`before:${mail.before}`);
+    if (mail.search_query) query.push(mail.search_query);
 
     const response = await httpClient.sendRequest<GmailMessageList>({
       method: HttpMethod.GET,
